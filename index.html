@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Java → Bedrock конвертер</title>
+<meta name="claude:search" content="Страница-конвертер для Minecraft: загружаете ресурспак или мод Java (.zip или .jar), текстуры переносятся в формат Bedrock, на выходе файл .mcaddon или .mcpack. Есть кнопка «Поделиться» для открытия файла в Minecraft. Пиксельная мозаика, которая перекрашивается по мере конвертации.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e9ebef;--ink:#1b1d24;--mut:#5d6370;--panel:#f6f7f9;--line:#c9cdd6;--java:#4f9a2f;--bed:#3a4256;--gold:#c9811a;--red:#c43c30;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161c;--ink:#eceef3;--mut:#99a0af;--panel:#1d2028;--line:#323744;--java:#6fbf45;--bed:#8d9bb8;--gold:#f2a93b;--red:#ff6b5c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161c;--ink:#eceef3;--mut:#99a0af;--panel:#1d2028;--line:#323744;--java:#6fbf45;--bed:#8d9bb8;--gold:#f2a93b;--red:#ff6b5c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+main{max-width:600px;margin:0 auto;padding:36px 18px 56px}
+h1{font-size:clamp(2rem,9vw,3rem);line-height:1.05;letter-spacing:-.03em;font-weight:850;margin:0 0 10px}
+h1 span{color:var(--mut)}
+.lead{color:var(--mut);margin:0 0 26px;max-width:46ch}
+.drop{position:relative;display:block;cursor:pointer;border:2px solid var(--line);background:var(--panel);padding:10px;transition:border-color .2s}
+.drop:hover,.drop.over{border-color:var(--ink)}
+.drop:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.grid{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}
+.grid i{aspect-ratio:1;background:var(--line);opacity:var(--v);transition:background-color .35s,opacity .35s;animation:tw 4s var(--d) infinite alternate}
+.grid i.j{background:var(--java);opacity:1;animation:none}
+.grid i.b{background:var(--bed);opacity:1;animation:none}
+@keyframes tw{to{opacity:calc(var(--v) - .3)}}
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(82%,330px);background:var(--panel);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:14px 16px;text-align:center;transition:transform .2s,box-shadow .2s}
+.drop:hover .msg,.drop.over .msg{transform:translate(calc(-50% - 2px),calc(-50% - 2px));box-shadow:7px 7px 0 var(--ink)}
+.msg b{display:block;font-size:1.05rem}
+.msg small{color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px}
+.seg{display:flex;border:2px solid var(--ink)}
+.seg button{font:inherit;font-weight:650;border:0;background:transparent;color:var(--ink);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.status{min-height:1.6em;color:var(--mut);margin:8px 0 0}
+.status.err{color:var(--red);font-weight:600}
+.bar{height:6px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--gold);transition:width .25s}
+#res{display:none;margin-top:22px;border:2px solid var(--ink);background:var(--panel);padding:18px;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+#res.show{display:block}
+@keyframes pop{from{transform:scale(.94) translateY(10px);opacity:0}}
+#res h2{margin:0;font-size:1.2rem;overflow-wrap:anywhere}
+#res p{margin:2px 0 14px;color:var(--mut)}
+.btn{font:inherit;font-weight:700;cursor:pointer;border:2px solid var(--ink);background:var(--panel);color:var(--ink);padding:11px 16px;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.pri{background:var(--gold);color:#1b1d24}
+.warn{margin:16px 0 0;padding:0;list-style:none;font-size:.92rem}
+.warn li{padding:6px 0 6px 14px;border-left:3px solid var(--gold);margin-top:6px;color:var(--ink)}
+.hint{font-size:.9rem;color:var(--mut);margin:14px 0 0}
+.notes{margin-top:34px;font-size:.95rem;color:var(--mut)}
+.notes h3{color:var(--ink);font-size:1rem;margin:0 0 6px}
+.notes p{margin:0 0 10px;max-width:60ch}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Java <span>→</span> Bedrock</h1>
+<p class="lead">Загрузите ресурспак или мод Java — текстуры переедут в аддон для Minecraft Bedrock.</p>
+
+<label class="drop" id="drop">
+  <input type="file" id="file" accept=".zip,.jar,.mcpack">
+  <div class="grid" id="grid"></div>
+  <div class="msg"><b id="mt">Перетащите файл сюда</b><small id="ms">.zip или .jar — или нажмите, чтобы выбрать</small></div>
+</label>
+
+<div class="row">
+  <div class="seg" role="group" aria-label="Формат файла">
+    <button type="button" data-f="mcaddon" aria-pressed="true">.mcaddon</button>
+    <button type="button" data-f="mcpack" aria-pressed="false">.mcpack</button>
+  </div>
+</div>
+<p class="status" id="st" aria-live="polite"></p>
+<div class="bar" id="bar" hidden><div id="bf"></div></div>
+
+<section id="res">
+  <h2 id="rn"></h2>
+  <p id="ri"></p>
+  <div class="row" style="margin:0">
+    <button class="btn pri" id="share" type="button">Поделиться в Minecraft</button>
+    <button class="btn" id="dl" type="button">Скачать</button>
+  </div>
+  <ul class="warn" id="wl"></ul>
+  <p class="hint">Телефон: в окне «Поделиться» выберите Minecraft. Windows: откройте скачанный файл — Minecraft импортирует его сам. Если «Поделиться» недоступно, файл просто скачается.</p>
+</section>
+
+<section class="notes">
+  <h3>Что можно конвертировать</h3>
+  <p>Текстуры, значки и звуковые ресурсы-картинки из ресурспаков и модов. Название папок приводится к формату Bedrock.</p>
+  <h3>Что нельзя</h3>
+  <p>Код модов Java (.jar) и шейдеры Java (GLSL) в Bedrock не запускаются: там другой движок и другие аддоны. Для шейдеров ищите готовые пакеты для Bedrock.</p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let fmt='mcaddon',state=null;
+const N=96,grid=$('#grid');
+const cells=[...Array(N)].map(()=>{const c=document.createElement('i');c.style.setProperty('--v',(.55+Math.random()*.45).toFixed(2));c.style.setProperty('--d',(Math.random()*4).toFixed(2)+'s');grid.appendChild(c);return c});
+const order=[...cells.keys()].sort(()=>Math.random()-.5);
+const paint=p=>{const k=Math.round(p*N);order.forEach((ix,n)=>{cells[ix].className=n<k?'b':'j'})};
+const status=(t,e)=>{const s=$('#st');s.textContent=t;s.className='status'+(e?' err':'')};
+const prog=p=>{$('#bar').hidden=false;$('#bf').style.width=p*100+'%';paint(p)};
+const size=b=>b>1048576?(b/1048576).toFixed(1)+' МБ':Math.max(1,Math.round(b/1024))+' КБ';
+
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=async()=>{
+  fmt=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(state)await finish();
+});
+const drop=$('#drop');
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)run(f)});
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)run(f);e.target.value=''};
+
+const MAP={block:'blocks',item:'items',gui:'gui',entity:'entity',environment:'environment',particle:'particle',painting:'painting',misc:'misc',colormap:'colormap',map:'map',models:'models'};
+
+async function run(file){
+  state=null;$('#res').classList.remove('show');
+  $('#mt').textContent=file.name;$('#ms').textContent=size(file.size);
+  status('Читаю файл…');paint(0);prog(0);
+  let zip;
+  try{zip=await JSZip.loadAsync(file)}catch(e){status('Не удалось открыть: это не zip-архив. Выберите .zip или .jar.',1);$('#bar').hidden=true;return}
+  const names=Object.keys(zip.files).filter(n=>!zip.files[n].dir);
+  const classes=names.filter(n=>/\.class$/i.test(n)).length;
+  const shaders=names.some(n=>/(^|\/)shaders\/.+\.(fsh|vsh|glsl)$/i.test(n));
+  const files=[];let n=0,other=0,done=0;
+  for(const p of names){
+    done++;
+    const m=p.match(/^assets\/([^/]+)\/textures\/(.+\.(?:png|tga|jpe?g))$/i);
+    if(m){
+      const ns=m[1],parts=m[2].split('/');let dest;
+      if(ns==='minecraft'){parts[0]=MAP[parts[0]]||parts[0];dest='textures/'+parts.join('/')}
+      else{dest='textures/'+ns+'/'+m[2];other++}
+      files.push([dest,await zip.files[p].async('uint8array')]);n++;
+    }
+    if(done%15===0){status('Переношу текстуры: '+n);prog(done/names.length*.9);await sleep(16)}
+  }
+  if(!n){status('В файле нет текстур (папка assets/…/textures). Переносить нечего.',1);$('#bar').hidden=true;paint(0);return}
+  const base=file.name.replace(/\.[^.]+$/,'').replace(/[^\w\-. ]+/g,'_')||'pack';
+  let desc='Конвертировано из Java';
+  const mc=zip.file('pack.mcmeta');
+  if(mc)try{const d=JSON.parse(await mc.async('string')).pack.description;desc=typeof d==='string'?d.replace(/§./g,''):desc}catch(e){}
+  const icon=names.find(x=>/(^|\/)(pack|icon|logo)\.png$/i.test(x));
+  if(icon)files.push(['pack_icon.png',await zip.files[icon].async('uint8array')]);
+  const u=()=>crypto.randomUUID();
+  files.push(['manifest.json',JSON.stringify({format_version:2,header:{name:base,description:desc,uuid:u(),version:[1,0,0],min_engine_version:[1,20,0]},modules:[{type:'resources',uuid:u(),version:[1,0,0]}]},null,2)]);
+  const warns=[];
+  if(shaders)warns.push('Шейдеры Java (GLSL) на Bedrock не работают. Перенесены только текстуры.');
+  if(classes)warns.push('В .jar есть Java-код ('+classes+' классов). Bedrock его не запускает, поэтому логика мода не перенесена.');
+  if(other)warns.push('Текстуры модов лежат в textures/<id>/. Чтобы блоки и предметы появились в игре, их нужно описать в аддоне.');
+  warns.push('Часть текстур в Java и Bedrock называется по-разному, поэтому в игре возможны пропуски.');
+  state={files,base,n,warns};
+  prog(.95);await finish();
+}
+
+async function build(){
+  const z=new JSZip(),pre=fmt==='mcaddon'?state.base+'_RP/':'';
+  state.files.forEach(([p,d])=>z.file(pre+p,d));
+  return z.generateAsync({type:'blob',compression:'DEFLATE'});
+}
+async function finish(){
+  status('Собираю .'+fmt+'…');
+  state.blob=await build();state.name=state.base+'.'+fmt;
+  prog(1);status('');
+  $('#rn').textContent=state.name;
+  $('#ri').textContent='Текстур перенесено: '+state.n+' · '+size(state.blob.size);
+  const wl=$('#wl');wl.innerHTML='';state.warns.forEach(w=>{const li=document.createElement('li');li.textContent=w;wl.appendChild(li)});
+  const r=$('#res');r.classList.remove('show');void r.offsetWidth;r.classList.add('show');
+}
+function save(){const a=document.createElement('a');a.href=URL.createObjectURL(state.blob);a.download=state.name;document.body.appendChild(a);a.click();a.remove()}
+$('#dl').onclick=()=>state&&save();
+$('#share').onclick=async()=>{
+  if(!state)return;
+  const f=new File([state.blob],state.name,{type:'application/zip'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:state.name});return}}
+  catch(e){if(e.name==='AbortError')return}
+  save();status('Файл скачан. Откройте его и выберите Minecraft.');
+};
+</script>
+</body>
+</html>
