@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Delta Script — installer.officia</title>
+<meta name="description" content="Универсальные скрипты для Delta: получить скрипт и найти меня в соцсетях.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0f0e2a; --panel:#181745; --raise:#211f5c; --line:#363489;
+  --ice:#eceeff; --mute:#a3a5d6; --amber:#ffc83d; --amber-ink:#1c1500; --violet:#8a7dff;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{
+  margin:0; min-height:100vh; color:var(--ice);
+  font:400 16px/1.6 'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:
+    radial-gradient(520px 380px at 50% 150px, rgba(138,125,255,.22), transparent 70%),
+    var(--night);
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.wrap{max-width:640px; margin:0 auto; padding:36px 18px 40px}
+
+/* Hero */
+.hero{text-align:center}
+.delta{width:116px; height:100px; filter:drop-shadow(0 0 18px rgba(255,200,61,.45))}
+.delta .outer{fill:none; stroke:var(--amber); stroke-width:6; stroke-linejoin:round; stroke-dasharray:320; stroke-dashoffset:320; animation:draw 1.4s .1s cubic-bezier(.6,.1,.2,1) forwards}
+.delta .inner{fill:var(--amber); opacity:0; animation:fade .6s 1.2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+h1{
+  margin:18px 0 10px; font:700 clamp(30px,9vw,46px)/1.08 'Unbounded','Manrope',system-ui,sans-serif;
+  letter-spacing:-.01em;
+}
+.lead{margin:0 auto; max-width:44ch; color:var(--mute)}
+
+/* Panel + tabs */
+.panel{margin-top:30px; background:var(--panel); border:1px solid var(--line); border-radius:26px; padding:8px}
+.tabs{position:relative; display:grid; grid-template-columns:1fr 1fr; background:var(--night); border-radius:999px; padding:4px}
+.ind{position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 4px); border-radius:999px; background:var(--amber); transition:transform .35s cubic-bezier(.3,.9,.3,1)}
+.tabs[data-active="1"] .ind{transform:translateX(100%)}
+.tab{
+  position:relative; z-index:1; border:0; background:none; color:var(--mute); cursor:pointer;
+  padding:12px 8px; border-radius:999px; font:800 15px 'Manrope',system-ui,sans-serif; transition:color .25s;
+}
+.tab[aria-selected="true"]{color:var(--amber-ink)}
+.pane{padding:22px 14px 14px; animation:in .35s ease}
+@keyframes in{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+.pane h2{margin:0 0 6px; font:700 20px/1.25 'Unbounded','Manrope',sans-serif}
+.pane > p{margin:0 0 20px; color:var(--mute)}
+
+/* Buttons */
+.btn{
+  display:flex; align-items:center; justify-content:center; gap:10px; width:100%;
+  padding:16px 20px; border-radius:999px; font:800 16px 'Manrope',system-ui,sans-serif;
+  text-decoration:none; cursor:pointer; border:2px solid transparent; transition:transform .15s, box-shadow .2s, background .2s;
+}
+.btn:active{transform:scale(.98)}
+.btn-main{background:var(--amber); color:var(--amber-ink); box-shadow:0 8px 28px rgba(255,200,61,.28)}
+.btn-main:hover{box-shadow:0 10px 34px rgba(255,200,61,.42)}
+.btn-ghost{margin-top:10px; background:transparent; color:var(--ice); border-color:var(--line)}
+.btn-ghost:hover{background:var(--raise)}
+.btn svg{width:20px; height:20px}
+
+/* Steps */
+.steps{list-style:none; counter-reset:s; margin:26px 0 0; padding:0; display:grid; gap:10px}
+.steps li{
+  counter-increment:s; display:flex; gap:14px; align-items:flex-start;
+  padding:14px 16px; background:var(--night); border-radius:16px; color:var(--ice);
+}
+.steps li::before{
+  content:counter(s); flex:none; width:28px; height:28px; border-radius:50%;
+  display:grid; place-items:center; background:var(--raise); color:var(--amber);
+  font:700 13px 'Unbounded','Manrope',sans-serif;
+}
+.steps span{padding-top:2px}
+
+/* Socials */
+.socials{display:grid; gap:10px}
+.social{
+  display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:18px;
+  background:var(--night); border:1px solid var(--line); color:var(--ice); text-decoration:none;
+  transition:border-color .2s, background .2s;
+}
+.social:hover{border-color:var(--amber); background:var(--raise)}
+.avatar{
+  flex:none; width:46px; height:46px; border-radius:14px; display:grid; place-items:center;
+  background:var(--raise); color:var(--amber); font:700 18px 'Unbounded','Manrope',sans-serif;
+}
+.social b{display:block; font-weight:800; word-break:break-all; line-height:1.3}
+.social small{color:var(--mute); font-size:13px}
+.social .chev{margin-left:auto; flex:none; width:20px; height:20px; color:var(--mute)}
+.social:hover .chev{color:var(--amber)}
+
+/* Disclaimer */
+.note{
+  margin-top:20px; padding:16px 18px; border-radius:20px; background:var(--panel);
+  border:1px solid var(--line); border-left:4px solid var(--amber); font-size:14px; color:var(--mute);
+}
+.note b{color:var(--ice)}
+footer{margin-top:28px; text-align:center; font-size:13px; color:var(--mute)}
+
+/* Toast */
+.toast{
+  position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,20px);
+  background:var(--ice); color:var(--night); font-weight:800; font-size:14px;
+  padding:10px 18px; border-radius:999px; opacity:0; pointer-events:none; transition:.25s;
+}
+.toast.on{opacity:1; transform:translate(-50%,0)}
+
+:focus-visible{outline:3px solid var(--violet); outline-offset:3px}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <svg class="delta" viewBox="0 0 120 104" aria-hidden="true">
+      <path class="outer" d="M60 8 L112 96 H8 Z"/>
+      <path class="inner" d="M60 42 L86 86 H34 Z"/>
+    </svg>
+    <h1>Скрипт для Delta</h1>
+    <p class="lead">Делаю универсальные скрипты и кряки на популярные скрипты. Бери и запускай.</p>
+  </header>
+
+  <section class="panel">
+    <div class="tabs" role="tablist" aria-label="Разделы" data-active="0">
+      <span class="ind" aria-hidden="true"></span>
+      <button class="tab" role="tab" id="t0" aria-controls="p0" aria-selected="true">Get script</button>
+      <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">Social media</button>
+    </div>
+
+    <div class="pane" id="p0" role="tabpanel" aria-labelledby="t0">
+      <h2>Получить скрипт</h2>
+      <p>Нажми кнопку, забери скрипт и запускай его в Delta.</p>
+      <a class="btn btn-main" id="getBtn" href="#" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+        Получить скрипт
+      </a>
+      <button class="btn btn-ghost" id="copyBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        Скопировать ссылку
+      </button>
+      <ol class="steps">
+        <li><span>Нажми «Получить скрипт» и скопируй его.</span></li>
+        <li><span>Открой Delta в нужном плейсе и вставь скрипт в редактор.</span></li>
+        <li><span>Нажми Execute.</span></li>
+      </ol>
+    </div>
+
+    <div class="pane" id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+      <h2>Социальные сети</h2>
+      <p>Новые скрипты и обновления выходят здесь.</p>
+      <div class="socials" id="socials"></div>
+    </div>
+  </section>
+
+  <aside class="note">
+    <b>Про баны.</b> Я не ручаюсь за то, что вас могут забанить в каких-либо плейсах при использовании моего скрипта. Я лишь делаю универсальные скрипты и кряки на те или иные популярные скрипты.
+  </aside>
+
+  <footer>© <span id="year">2026</span> installer.officia</footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ====== ТВОИ ССЫЛКИ — меняй только здесь ====== */
+const CONFIG = {
+  scriptUrl: "ВСТАВЬ_СЮДА_ССЫЛКУ_НА_СКРИПТ",
+  socials: [
+    { handle: "@installer.officia", url: "#" },   // вместо # вставь ссылку на профиль
+    { handle: "mrcustomdjailnova",  url: "#" }    // вместо # вставь ссылку на профиль
+  ]
+};
+/* ============================================== */
+
+const $ = s => document.querySelector(s);
+const toastEl = $('#toast');
+let toastTimer;
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2000);
+}
+const hasScript = /^https?:\/\//i.test(CONFIG.scriptUrl);
+
+/* Get script */
+const getBtn = $('#getBtn');
+getBtn.href = hasScript ? CONFIG.scriptUrl : '#';
+getBtn.addEventListener('click', e => { if(!hasScript){ e.preventDefault(); toast('Ссылка скоро появится'); } });
+
+$('#copyBtn').addEventListener('click', async () => {
+  if(!hasScript){ toast('Ссылка скоро появится'); return; }
+  let ok = false;
+  try { await navigator.clipboard.writeText(CONFIG.scriptUrl); ok = true; }
+  catch(e){
+    const t = document.createElement('textarea');
+    t.value = CONFIG.scriptUrl; t.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand('copy'); } catch(_){}
+    t.remove();
+  }
+  toast(ok ? 'Ссылка скопирована' : 'Не удалось скопировать');
+});
+
+/* Socials */
+const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+CONFIG.socials.forEach(s => {
+  const a = document.createElement('a');
+  a.className = 'social'; a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  const av = document.createElement('span'); av.className = 'avatar'; av.textContent = '@';
+  const box = document.createElement('span');
+  const b = document.createElement('b'); b.textContent = s.handle;
+  const sm = document.createElement('small'); sm.textContent = 'Открыть профиль';
+  box.append(b, sm);
+  a.append(av, box);
+  a.insertAdjacentHTML('beforeend', chev);
+  $('#socials').appendChild(a);
+});
+
+/* Tabs */
+const tabs = [...document.querySelectorAll('.tab')];
+const bar = $('.tabs');
+function show(i, focus){
+  tabs.forEach((t, k) => {
+    const on = k === i;
+    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  bar.dataset.active = i;
+  if(focus) tabs[i].focus();
+  try { history.replaceState(null, '', i ? '#social' : '#script'); } catch(e){}
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => show(i));
+  t.addEventListener('keydown', e => {
+    if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); show((i + 1) % tabs.length, true); }
+  });
+});
+if(location.hash === '#social') show(1);
+
+$('#year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
